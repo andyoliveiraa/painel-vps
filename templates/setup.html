@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% set hide_header = True %}
+
+{% block content %}
+<div style="min-height: 80vh; display: flex; align-items: center; justify-content: center;">
+    <div class="glass" style="max-width: 500px; width: 100%; padding: 2.5rem;">
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <h1 style="font-size: 2rem; background: linear-gradient(to right, #fff, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">VPS BOT Disc</h1>
+            <p style="color: var(--text-muted); margin-top: 0.5rem;">Configuração Inicial</p>
+        </div>
+
+        <form method="POST" action="/setup">
+            <div class="form-group">
+                <label for="base_domain">Domínio Base (Ex: meudominio.com)</label>
+                <input type="text" id="base_domain" name="base_domain" class="form-control" required placeholder="Deixe em branco se for usar apenas IPs" value="localhost">
+                <small style="color: var(--text-muted); display: block; margin-top: 0.5rem;">Os apps terão subdomínios deste domínio base.</small>
+            </div>
+
+            <div class="form-group">
+                <label for="admin_password">Senha de Administrador</label>
+                <input type="password" id="admin_password" name="admin_password" class="form-control" required>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Finalizar Configuração</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

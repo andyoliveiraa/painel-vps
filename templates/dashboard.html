@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>Seus Aplicativos</h2>
+    <button class="btn btn-primary" onclick="document.getElementById('addAppModal').style.display='block'">+ Novo Aplicativo</button>
+</div>
+
+<div class="grid">
+    {% for app in apps %}
+    <a href="/app/{{ app.id }}" class="app-card glass">
+        <div class="app-header">
+            <h3 style="margin: 0; font-size: 1.2rem;">{{ app.name }}</h3>
+            {% if app.is_running %}
+                <span class="status-badge status-online">Online</span>
+            {% else %}
+                <span class="status-badge status-offline">Offline</span>
+            {% endif %}
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+            {% if app.subdomain %}
+                {{ app.subdomain }}.{{ settings.base_domain }}
+            {% else %}
+                App Local
+            {% endif %}
+        </p>
+        <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 1rem; margin-top: auto;">
+            <span style="font-size: 0.8rem; background: rgba(255,255,255,0.1); padding: 2px 8px; border-radius: 4px;">{{ app.app_type }}</span>
+            <span style="color: var(--primary); font-size: 0.9rem;">Gerenciar &rarr;</span>
+        </div>
+    </a>
+    {% else %}
+    <div style="grid-column: 1 / -1; text-align: center; padding: 4rem; color: var(--text-muted);" class="glass">
+        <h3>Nenhum aplicativo encontrado</h3>
+        <p>Clique em "+ Novo Aplicativo" para começar.</p>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Modal Novo App -->
+<div id="addAppModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(4px); z-index: 50; align-items: center; justify-content: center;">
+    <div class="glass" style="width: 100%; max-width: 500px; padding: 2rem; margin: 2rem auto; position: relative; top: 10vh;">
+        <h3 style="margin-bottom: 1.5rem;">Adicionar Novo Aplicativo</h3>
+        <form method="POST" action="/app/create">
+            <div class="form-group">
+                <label>Nome do Aplicativo</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Subdomínio</label>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <input type="text" name="subdomain" class="form-control" required style="flex: 1;">
+                    <span style="color: var(--text-muted);">.{{ settings.base_domain }}</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Tipo de Aplicativo</label>
+                <select name="app_type" class="form-control">
+                    <option value="bot_python">Bot Discord (Python)</option>
+                    <option value="bot_node">Bot Discord (Node.js)</option>
+                    <option value="website_python">Website (Python - Ex: FastAPI/Flask)</option>
+                    <option value="website_node">Website (Node.js)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Arquivo Principal (Ex: main.py, index.js)</label>
+                <input type="text" name="main_file" class="form-control" required value="main.py">
+            </div>
+            <div class="form-group">
+                <label>Porta (Obrigatório para Websites)</label>
+                <input type="number" name="port" class="form-control" placeholder="Deixe em branco para bots">
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end; margin-top: 2rem;">
+                <button type="button" class="btn" style="background: rgba(255,255,255,0.1);" onclick="document.getElementById('addAppModal').style.display='none'">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Criar Aplicativo</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

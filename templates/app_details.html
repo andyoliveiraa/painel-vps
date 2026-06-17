@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem;">
+    <a href="/" style="color: var(--text-muted); text-decoration: none;">&larr; Voltar</a>
+    <h2 style="margin: 0;">{{ app.name }}</h2>
+    {% if app.is_running %}
+        <span class="status-badge status-online">Online</span>
+    {% else %}
+        <span class="status-badge status-offline">Offline</span>
+    {% endif %}
+</div>
+
+<div class="grid" style="grid-template-columns: 2fr 1fr;">
+    <!-- Main Content: Terminal -->
+    <div class="glass" style="padding: 1.5rem; display: flex; flex-direction: column;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3>Terminal de Logs</h3>
+            <button class="btn" style="background: rgba(255,255,255,0.1); padding: 0.5rem 1rem; font-size: 0.8rem;" onclick="fetchLogs()">Atualizar</button>
+        </div>
+        <div class="terminal" id="logTerminal">
+            <pre style="white-space: pre-wrap; font-family: inherit;">{{ logs }}</pre>
+        </div>
+    </div>
+
+    <!-- Sidebar: Actions & Info -->
+    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <!-- Controls -->
+        <div class="glass" style="padding: 1.5rem;">
+            <h3 style="margin-bottom: 1rem;">Controles</h3>
+            <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                <form method="POST" action="/app/{{ app.id }}/action">
+                    {% if not app.is_running %}
+                        <input type="hidden" name="action" value="start">
+                        <button type="submit" class="btn btn-success" style="width: 100%;">Iniciar</button>
+                    {% else %}
+                        <input type="hidden" name="action" value="stop">
+                        <button type="submit" class="btn btn-danger" style="width: 100%;">Parar</button>
+                    {% endif %}
+                </form>
+                
+                <form method="POST" action="/app/{{ app.id }}/action">
+                    <input type="hidden" name="action" value="restart">
+                    <button type="submit" class="btn" style="width: 100%; background: rgba(255,255,255,0.1);">Reiniciar</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- App Info -->
+        <div class="glass" style="padding: 1.5rem;">
+            <h3 style="margin-bottom: 1rem;">Informações</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Domínio / Subdomínio</p>
+            <p style="margin-bottom: 1rem;">
+                {% if domain %}
+                    <a href="http://{{ domain }}" target="_blank" style="color: var(--primary); text-decoration: none;">{{ domain }}</a>
+                {% else %}
+                    Nenhum
+                {% endif %}
+            </p>
+            
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Arquivo Principal</p>
+            <p style="margin-bottom: 1rem;">{{ app.main_file }}</p>
+
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">Porta Interna</p>
+            <p>{{ app.port if app.port else 'N/A (Bot)' }}</p>
+        </div>
+
+        <!-- File Upload -->
+        <div class="glass" style="padding: 1.5rem;">
+            <h3 style="margin-bottom: 1rem;">Arquivos do App</h3>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Faça upload do seu código (formato .zip recomendado).</p>
+            <form method="POST" action="/app/{{ app.id }}/upload" enctype="multipart/form-data">
+                <input type="file" name="file" class="form-control" style="margin-bottom: 1rem; padding: 0.5rem;" required>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Fazer Upload</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function fetchLogs() {
+        try {
+            const response = await fetch('/api/logs/{{ app.id }}');
+            const data = await response.json();
+            const terminal = document.getElementById('logTerminal');
+            terminal.querySelector('pre').textContent = data.logs;
+            terminal.scrollTop = terminal.scrollHeight;
+        } catch (e) {
+            console.error("Erro ao buscar logs", e);
+        }
+    }
+
+    // Auto-update logs every 5 seconds if running
+    {% if app.is_running %}
+    setInterval(fetchLogs, 5000);
+    {% endif %}
+    
+    // Scroll to bottom on load
+    window.onload = function() {
+        const terminal = document.getElementById('logTerminal');
+        terminal.scrollTop = terminal.scrollHeight;
+    }
+</script>
+{% endblock %}

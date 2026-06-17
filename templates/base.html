@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}VPS BOT Disc{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    {% if not hide_header %}
+    <header class="header glass" style="margin-bottom: 2rem; border-radius: 0; border-top: none; border-left: none; border-right: none;">
+        <h1>VPS BOT Disc</h1>
+        <nav>
+            <a href="/" class="btn" style="color: var(--text-muted);">Dashboard</a>
+            <a href="/setup" class="btn" style="color: var(--text-muted);">Configurações</a>
+        </nav>
+    </header>
+    {% endif %}
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
